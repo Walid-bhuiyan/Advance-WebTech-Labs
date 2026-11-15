@@ -4,14 +4,25 @@ import { NotificationService } from './notification.service.js';
 export class NotificationController {
     constructor(private readonly notificationService: NotificationService){}
 
-    @Post('send')
-    sendNotification(@Body() body :{studentName: string; message: string}){
-        return this.notificationService.sendNotification(body.studentName,body.message)
-    }
-    @Post('check')
-    checkEnrollment(@Body() body:{studentName: string; courseId: string}){
-        return this.notificationService.checkEnrollment(body.courseId,body.studentName)
-    }
+  @Post('send')
+  async sendNotification(
+    @Body() notification: { studentName: string; message: string },
+  ) {
+    return await this.notificationService.sendNotification(
+      notification.studentName,
+      notification.message,
+    );
+  }
+
+  @Post('check')
+  async checkEnrollmentAndNotify(
+    @Body() notification: { studentName: string; courseId: string },
+  ) {
+    return await this.notificationService.checkEnrollmentAndNotify(
+      notification.studentName,
+      notification.courseId,
+    );
+  }
 
 
 }

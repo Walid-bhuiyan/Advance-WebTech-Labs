@@ -13,15 +13,14 @@ export class NotificationService {
         notification: message
     }
   }
-  checkEnrollment(studentName: string, courseId: string) {
-    const enrollment = this.enrollmentService.enrollStudent(
-      studentName,
-      courseId,
-    );
+  checkEnrollmentAndNotify(studentName: string, courseId: string) {
+    const enrollments = this.enrollmentService.getEnrollments();
 
     return {
-      message: 'Enrollment checked.',
-      data: enrollment,
+      message: 'Enrollment checked',
+      student: studentName,
+      courseId: courseId,
+      enrollments: enrollments,
     };
   }
 }

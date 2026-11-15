@@ -2,20 +2,20 @@ import { Controller,Get,Post,Body } from '@nestjs/common';
 import { EnrollmentService } from './enrollment.service.js';
 @Controller('enrollment')
 export class EnrollmentController {
-    constructor(private enrollmentService: EnrollmentService) {}
+  constructor(private readonly enrollmentService: EnrollmentService) {}
 
   @Get()
-  getEnrollments() {
-    return this.enrollmentService.getEnrollments();
+  async getEnrollments() {
+    return await this.enrollmentService.getEnrollments();
   }
 
   @Post()
-  enrollStudent(
-    @Body() body: { studentName: string; courseId: string },
+  async enrollStudent(
+    @Body() enrollment: { studentName: string; courseId: string },
   ) {
-    return this.enrollmentService.enrollStudent(
-      body.studentName,
-      body.courseId,
+    return await this.enrollmentService.enrollStudent(
+      enrollment.studentName,
+      enrollment.courseId,
     );
   }
 }

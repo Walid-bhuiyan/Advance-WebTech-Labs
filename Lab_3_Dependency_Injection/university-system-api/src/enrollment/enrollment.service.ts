@@ -4,10 +4,11 @@ import { NotificationService } from '../notification/notification.service.js';
 
 @Injectable()
 export class EnrollmentService {
-    constructor(private courseService: CourseService,
-      @Inject(forwardRef(() => NotificationService))
-    private notificationService: any,
-    ) {}
+  constructor(
+    private readonly courseService: CourseService,
+    @Inject(forwardRef(() => NotificationService))
+    private readonly notificationService: any,
+  ) {}
 
   enrollStudent(studentName: string, courseId: string) {
   const course=this.courseService.getCourseById(courseId);
