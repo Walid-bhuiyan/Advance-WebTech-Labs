@@ -1,12 +1,5 @@
 
-import {
-  IsString,
-  IsNotEmpty,
-  IsNumber,
-  Min,
-  Max,
-  IsOptional,
-} from 'class-validator';
+import {IsString,IsNotEmpty,IsNumber, Min,Max,IsOptional,} from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class CreateCourseDto {
@@ -22,10 +15,11 @@ export class CreateCourseDto {
   @IsNotEmpty()
   instructor: string;
 
-  @Type(() => Number)
   @IsNumber()
   @Min(1)
   @Max(6)
+  @IsNotEmpty()
+  @Type(() => Number)
   credits: number;
 
   @IsOptional()

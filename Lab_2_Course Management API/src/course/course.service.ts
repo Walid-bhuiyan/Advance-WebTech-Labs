@@ -2,6 +2,7 @@
 import { Injectable } from '@nestjs/common';
 import { CreateCourseDto } from './dto/create-course.dto.js';
 import { UpdateCourseDto } from './dto/update-course.dto.js';
+import { promises as fs } from 'fs';
 
 @Injectable()
 export class CourseService {
@@ -19,26 +20,26 @@ export class CourseService {
     };
   }
 
-  createCourse(dto: CreateCourseDto) {
+  createCourse(course: CreateCourseDto) {
     return {
       message: 'Course created successfully',
-      data: dto,
+      data: course,
     };
   }
 
-  updateCourse(id: string, dto: UpdateCourseDto) {
+  updateCourse(id: string, course: UpdateCourseDto) {
     return {
       message: 'Course updated successfully',
       id: id,
-      data: dto,
+      data: course,
     };
   }
 
-  patchCourse(id: string, dto: UpdateCourseDto) {
+  patchCourse(id: string, course: UpdateCourseDto) {
     return {
-      message: 'Course partially updated successfully',
+      message: 'Course patched successfully',
       id: id,
-      updatedFields: Object.keys(dto),
+      updatedFields: Object.keys(course),
     };
   }
 
@@ -49,12 +50,19 @@ export class CourseService {
     };
   }
 
-  uploadCourseMaterial(id: string, file: any) {
+  async uploadCourseMaterial(id: string, file: Express.Multer.File) {
+    const fileName = Date.now() + '-' + file.originalname;
+    const destination = './uploads';
+    const filePath = `${destination}/${fileName}`;
+
+    await fs.mkdir(destination, { recursive: true });
+    await fs.writeFile(filePath, file.buffer);
+
     return {
-      message: 'Course material uploaded successfully',
+      message: 'Material uploaded successfully',
       courseId: id,
-      filename: file.filename,
-      path: file.path,
+      filename: fileName,
+      path: `uploads/${fileName}`,
     };
   }
 }

@@ -1,19 +1,6 @@
-
-import {
-  Controller,
-  Get,
-  Post,
-  Put,
-  Patch,
-  Delete,
-  Param,
-  Body,
-  UseInterceptors,
-  UploadedFile,
-  BadRequestException,
-} from '@nestjs/common';
+import {Controller,Get,Post,Put,Patch,Delete,Param,Body,UseInterceptors,UploadedFile,BadRequestException,ParseFilePipe} from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { diskStorage } from 'multer';
+import { memoryStorage } from 'multer';
 import { extname } from 'path';
 import { CourseService } from './course.service.js';
 import { CreateCourseDto } from './dto/create-course.dto.js';
@@ -24,67 +11,58 @@ export class CourseController {
   constructor(private readonly courseService: CourseService) {}
 
   @Get()
-  getAllCourses() {
-    return this.courseService.getAllCourses();
+  async getAllCourses() {
+    return await this.courseService.getAllCourses();
   }
 
   @Get(':id')
-  getCourseById(@Param('id') id: string) {
-    return this.courseService.getCourseById(id);
+  async getCourseById(@Param('id') id: string) {
+    return await this.courseService.getCourseById(id);
   }
 
   @Post()
-  createCourse(@Body() dto: CreateCourseDto) {
-    return this.courseService.createCourse(dto);
+  async createCourse(@Body() course: CreateCourseDto) {
+    return await this.courseService.createCourse(course);
   }
 
   @Put(':id')
-  updateCourse(
+  async updateCourse(
     @Param('id') id: string,
-    @Body() dto: UpdateCourseDto,
+    @Body() course: UpdateCourseDto,
   ) {
-    return this.courseService.updateCourse(id, dto);
+    return await this.courseService.updateCourse(id, course);
   }
 
   @Patch(':id')
-  patchCourse(
+  async patchCourse(
     @Param('id') id: string,
-    @Body() dto: UpdateCourseDto,
+    @Body() course: UpdateCourseDto,
   ) {
-    return this.courseService.patchCourse(id, dto);
+    return await this.courseService.patchCourse(id, course);
   }
 
   @Delete(':id')
-  deleteCourse(@Param('id') id: string) {
-    return this.courseService.deleteCourse(id);
+  async deleteCourse(@Param('id') id: string) {
+    return await this.courseService.deleteCourse(id);
   }
 
   @Post(':id/upload')
   @UseInterceptors(
     FileInterceptor('file', {
-      storage: diskStorage({
-        destination: './uploads',
-        filename: (req, file, callback) => {
-          const safeName = file.originalname.replace(
-            /[^a-zA-Z0-9._-]/g,
-            '_',
-          );
-          callback(null, `${Date.now()}-${safeName}`);
-        },
-      }),
+      storage: memoryStorage(),
       limits: {
         fileSize: 2 * 1024 * 1024,
       },
       fileFilter: (req, file, callback) => {
-        const allowedExtensions = ['.jpg', '.jpeg', '.png', '.pdf'];
-        const extension = extname(file.originalname).toLowerCase();
+        const allowedTypes = ['.jpg', '.jpeg', '.png', '.pdf'];
+        const fileType = extname(file.originalname).toLowerCase();
 
-        if (allowedExtensions.includes(extension)) {
+        if (allowedTypes.includes(fileType)) {
           callback(null, true);
         } else {
           callback(
             new BadRequestException(
-              'Only JPG, JPEG, PNG and PDF files are allowed',
+              'Only jpg, jpeg, png and pdf files are allowed',
             ),
             false,
           );
@@ -92,14 +70,10 @@ export class CourseController {
       },
     }),
   )
-  uploadCourseMaterial(
+  async uploadCourseMaterial(
     @Param('id') id: string,
-    @UploadedFile() file: any,
+    @UploadedFile(new ParseFilePipe()) file: Express.Multer.File,
   ) {
-    if (!file) {
-      throw new BadRequestException('Please upload a valid file');
-    }
-
-    return this.courseService.uploadCourseMaterial(id, file);
+    return await this.courseService.uploadCourseMaterial(id, file);
   }
 }
