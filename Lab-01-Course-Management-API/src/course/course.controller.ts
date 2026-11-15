@@ -1,15 +1,6 @@
 
-import {
-  Controller,
-  Get,
-  Post,
-  Put,
-  Patch,
-  Delete,
-  Param,
-} from '@nestjs/common';
+import { Controller,Get,Post,Put,Patch,Delete,Param,} from '@nestjs/common';
 import { CourseService } from './course.service.js';
-
 @Controller('course')
 export class CourseController {
   constructor(private readonly courseService: CourseService) {}
